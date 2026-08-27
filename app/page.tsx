@@ -36,7 +36,7 @@ export default function Home() {
             {t("nav.signup")}
           </Link>
           <p className="mt-4">
-            <Link href="/login" className="text-sm text-zinc-500">
+            <Link href="/login" className="text-sm text-zinc-400 hover:text-zinc-200">
               {t("signup.hasAccount")}
             </Link>
           </p>
