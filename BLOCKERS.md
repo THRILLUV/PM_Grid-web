@@ -11,6 +11,7 @@ Google client id/secret cannot be created from this VM. A Vercel project was not
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel + Next | No. Use `https://rccewveplhbgkhrxloui.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel + Next | No. Dashboard → Project Settings → API Keys (`sb_publishable_...`) |
 | `NEXT_PUBLIC_SITE_URL` | optional | No. Production origin, e.g. `https://<project>.vercel.app` |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel server only | Yes. Dashboard → API Keys (`service_role` or `sb_secret_...`). Never `NEXT_PUBLIC_`. `getUser()` 확인 후 서버 service-role INSERT에 필요. |
 
 Google secrets stay in **Supabase Auth**, not in Next.js:
 
@@ -52,6 +53,6 @@ Then enable the Google provider with the client id/secret from Google Cloud.
 
 ## After the keys exist
 
-1. Put the two `NEXT_PUBLIC_SUPABASE_*` values on the Vercel project.
+1. Put the two `NEXT_PUBLIC_SUPABASE_*` values on the Vercel project. Add `SUPABASE_SERVICE_ROLE_KEY` as a server-only secret (not `NEXT_PUBLIC_`).
 2. Redeploy.
 3. Open `/signup`, check required terms/privacy/14+, tap Google. `/login` is Google only. There are no email/password fields.

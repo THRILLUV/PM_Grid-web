@@ -41,3 +41,28 @@ export function createBoardFromSession(
     },
   };
 }
+
+export type BoardInsertPlan =
+  | { ok: false; error: "unauthenticated" | "invalid"; insert: false }
+  | {
+      ok: true;
+      insert: true;
+      mode: "service-role";
+      payload: CreatedBoardPayload;
+    };
+
+export function planServiceRoleInsert(
+  confirmedUserId: string | null | undefined,
+  input: CreateBoardInput,
+): BoardInsertPlan {
+  const prepared = createBoardFromSession(confirmedUserId, input);
+  if (!prepared.ok) {
+    return { ok: false, error: prepared.error, insert: false };
+  }
+  return {
+    ok: true,
+    insert: true,
+    mode: "service-role",
+    payload: prepared.payload,
+  };
+}
