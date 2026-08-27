@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useMemo, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import {
   LANG_KEY,
   ROLES,
@@ -18,28 +18,24 @@ type I18n = {
 };
 
 const Ctx = createContext<I18n | null>(null);
-const listeners = new Set<() => void>();
-
-function readLang(): Lang {
-  const saved = localStorage.getItem(LANG_KEY);
-  return saved === "en" || saved === "ko" ? saved : "ko";
-}
-
-function subscribe(onStoreChange: () => void) {
-  listeners.add(onStoreChange);
-  return () => {
-    listeners.delete(onStoreChange);
-  };
-}
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
-  const lang = useSyncExternalStore(subscribe, readLang, () => "ko" as Lang);
+  const [lang, setLangState] = useState<Lang>("ko");
+
+  useEffect(() => {
+    const saved = localStorage.getItem(LANG_KEY);
+    // Sync from storage after mount; server render stays ko.
+    if (saved === "en" || saved === "ko") {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- hydrate saved lang
+      setLangState(saved);
+    }
+  }, []);
 
   const value = useMemo<I18n>(() => {
     const setLang = (next: Lang) => {
       localStorage.setItem(LANG_KEY, next);
+      setLangState(next);
       document.documentElement.lang = next;
-      listeners.forEach((listener) => listener());
     };
     return {
       lang,
