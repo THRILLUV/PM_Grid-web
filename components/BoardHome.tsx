@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { createBoardAction } from "../lib/board-actions";
 import { useI18n } from "../lib/i18n";
 import { DEFAULT_INVITE_DAYS, type InviteDayOption } from "../lib/invites";
 import { invitePath } from "../lib/paths";
@@ -144,19 +145,15 @@ export function BoardHome({
     setBusy(true);
     setError(null);
     const fallback = kind === "team" ? t("app.teamBoard") : t("app.myBoard");
-    const { data, error: createError } = await supabase
-      .from("boards")
-      .insert({
-        title: title.trim() || fallback,
-        kind,
-        owner_id: userId,
-        canvas: {},
-      })
-      .select("id, title, kind, owner_id, updated_at")
-      .single();
+    const { data, error: createError } = await createBoardAction({
+      title: title.trim() || fallback,
+      kind,
+    });
     setBusy(false);
     if (createError || !data) {
-      setError(t("app.createFail"));
+      setError(
+        createError ? `${t("app.createFail")} ${createError}` : t("app.createFail"),
+      );
       return;
     }
     setTitle("");
