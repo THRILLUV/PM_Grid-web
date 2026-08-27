@@ -119,6 +119,9 @@ function SignupForm() {
         >
           {t("signup.enter")}
         </button>
+        <Link href="/login" className="block text-center text-sm text-zinc-500">
+          {t("signup.hasAccount")}
+        </Link>
       </form>
     </GlassCard>
   );

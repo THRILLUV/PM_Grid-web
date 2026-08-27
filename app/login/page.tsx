@@ -2,13 +2,24 @@
 
 import { Suspense } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { Blobs } from "../../components/Blobs";
 import { GlassCard } from "../../components/GlassCard";
 import { LoginForm } from "./LoginForm";
 import { LangSwitch, useI18n } from "../../lib/i18n";
 
-export default function LoginPage() {
+function LoginCopy() {
   const { t } = useI18n();
+  const join = useSearchParams().get("join") === "1";
+  return (
+    <div className="text-center">
+      <h1 className="text-xl font-semibold">{t(join ? "nav.signup" : "login.title")}</h1>
+      <p className="mt-2 text-sm text-zinc-400">{t("login.sub")}</p>
+    </div>
+  );
+}
+
+export default function LoginPage() {
   return (
     <div className="relative flex min-h-dvh flex-col overflow-hidden">
       <Blobs />
@@ -19,15 +30,12 @@ export default function LoginPage() {
       <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-20">
         <div className="w-full max-w-sm">
           <GlassCard>
-            <div className="text-center">
-              <h1 className="text-xl font-semibold">{t("login.title")}</h1>
-              <p className="mt-2 text-sm text-zinc-400">{t("login.sub")}</p>
-            </div>
-            <div className="mt-6">
-              <Suspense>
+            <Suspense>
+              <LoginCopy />
+              <div className="mt-6">
                 <LoginForm />
-              </Suspense>
-            </div>
+              </div>
+            </Suspense>
           </GlassCard>
         </div>
       </div>

@@ -8,10 +8,20 @@ import { isSupabaseConfigured } from "../../lib/supabase/env";
 import { createClient } from "../../lib/supabase/client";
 import { safeNextPath } from "../../lib/paths";
 
+function loginHref(opts: { join?: boolean; next?: string | null }) {
+  const params = new URLSearchParams();
+  if (opts.join) params.set("join", "1");
+  if (opts.next) params.set("next", safeNextPath(opts.next));
+  const query = params.toString();
+  return query ? `/login?${query}` : "/login";
+}
+
 export function LoginForm() {
   const { t } = useI18n();
   const searchParams = useSearchParams();
-  const next = safeNextPath(searchParams.get("next"));
+  const nextRaw = searchParams.get("next");
+  const next = safeNextPath(nextRaw);
+  const join = searchParams.get("join") === "1";
   const [age, setAge] = useState(false);
   const [terms, setTerms] = useState(false);
   const [privacy, setPrivacy] = useState(false);
@@ -54,7 +64,7 @@ export function LoginForm() {
         disabled={!ready || busy}
         className="flex h-11 w-full items-center justify-center rounded-xl bg-white text-sm font-semibold text-zinc-950 disabled:cursor-not-allowed disabled:opacity-40"
       >
-        {t("login.google")}
+        {t(join ? "signup.google" : "login.google")}
       </button>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
       {!configured ? <p className="text-sm text-zinc-500">{t("login.needEnv")}</p> : null}
@@ -70,6 +80,12 @@ export function LoginForm() {
         <input type="checkbox" checked={privacy} onChange={(e) => setPrivacy(e.target.checked)} className="size-4 shrink-0" />
         <Link href="/privacy" className="underline decoration-white/30">{t("login.privacy")}</Link>
       </label>
+      <Link
+        href={loginHref({ join: !join, next: nextRaw })}
+        className="block text-center text-sm text-zinc-500"
+      >
+        {t(join ? "signup.hasAccount" : "login.noAccount")}
+      </Link>
       <Link href="/" className="block text-center text-sm text-zinc-500">
         {t("login.back")}
       </Link>

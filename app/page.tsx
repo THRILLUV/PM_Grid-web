@@ -28,12 +28,19 @@ export default function Home() {
         <p className="mx-auto mt-5 max-w-sm text-base leading-7 text-zinc-400">
           {t("hero.sub")}
         </p>
-        <Link
-          href="/login"
-          className="mt-8 inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
-        >
-          {t("nav.start")}
-        </Link>
+        <div className="mt-8">
+          <Link
+            href="/login?join=1"
+            className="inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+          >
+            {t("nav.signup")}
+          </Link>
+          <p className="mt-4">
+            <Link href="/login" className="text-sm text-zinc-500">
+              {t("signup.hasAccount")}
+            </Link>
+          </p>
+        </div>
         <section className="mx-auto mt-20 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
           {tiles.map((item) => (
             <GlassCard key={item.t}>

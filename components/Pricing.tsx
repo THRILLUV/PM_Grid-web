@@ -11,10 +11,10 @@ export function Pricing() {
         <h2 className="mt-2 text-2xl font-semibold">{t("price.free")}</h2>
         <p className="mt-2 text-sm text-zinc-400">{t("price.free.d")}</p>
         <Link
-          href="/login"
+          href="/login?join=1"
           className="mt-6 inline-block rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
         >
-          {t("nav.start")}
+          {t("nav.signup")}
         </Link>
       </GlassCard>
       <GlassCard>
