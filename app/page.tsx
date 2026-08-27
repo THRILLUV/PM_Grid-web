@@ -30,7 +30,7 @@ export default function Home() {
         </p>
         <div className="mt-8">
           <Link
-            href="/login?join=1"
+            href="/signup"
             className="inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
           >
             {t("nav.signup")}
@@ -52,8 +52,8 @@ export default function Home() {
         <Pricing />
       </main>
       <footer className="relative flex justify-center gap-5 pb-10 text-sm text-zinc-500">
-        <Link href="/terms">{t("nav.terms")}</Link>
-        <Link href="/privacy">{t("nav.privacy")}</Link>
+        <Link href="/legal/terms">{t("nav.terms")}</Link>
+        <Link href="/legal/privacy">{t("nav.privacy")}</Link>
         <a href="https://github.com/THRILLUV/PM_Grid">{t("nav.github")}</a>
       </footer>
     </div>

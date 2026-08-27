@@ -54,4 +54,4 @@ Then enable the Google provider with the client id/secret from Google Cloud.
 
 1. Put the two `NEXT_PUBLIC_SUPABASE_*` values on the Vercel project.
 2. Redeploy.
-3. Open `/login`, check age/terms/privacy, tap Google. There are no email/password fields.
+3. Open `/signup`, check required terms/privacy/14+, tap Google. `/login` is Google only. There are no email/password fields.
