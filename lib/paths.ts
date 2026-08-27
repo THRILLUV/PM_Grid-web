@@ -1,4 +1,4 @@
-const ALLOWED_PREFIXES = ["/app", "/signup", "/settings", "/invite/"];
+const ALLOWED_PREFIXES = ["/app", "/signup", "/settings", "/invite/", "/canvas"];
 
 export function safeNextPath(raw: string | null | undefined): string {
   if (!raw) return "/app";
@@ -6,7 +6,7 @@ export function safeNextPath(raw: string | null | undefined): string {
   if (raw.startsWith("//") || raw.includes("://")) return "/app";
   const path = raw.split("?")[0] ?? "/app";
   if (ALLOWED_PREFIXES.some((prefix) => path === prefix || path.startsWith(prefix))) {
-    return path;
+    return raw;
   }
   return "/app";
 }

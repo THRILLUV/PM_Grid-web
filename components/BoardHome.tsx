@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
-import { BoardCanvas } from "./BoardCanvas";
 import { createBoardAction } from "../lib/board-actions";
+import { canvasWorkspacePath } from "../lib/canvas";
 import { useI18n } from "../lib/i18n";
 import { DEFAULT_INVITE_DAYS, type InviteDayOption } from "../lib/invites";
 import { invitePath } from "../lib/paths";
@@ -67,17 +67,15 @@ function BoardList({
 
 export function BoardHome({
   userId,
-  initialBoardId,
 }: {
   userId: string;
-  initialBoardId?: string | null;
 }) {
   const { t } = useI18n();
   const router = useRouter();
   const supabase = useMemo(() => createClient(), []);
   const [title, setTitle] = useState("");
   const [boards, setBoards] = useState<Board[]>([]);
-  const [selectedId, setSelectedId] = useState<string | null>(initialBoardId ?? null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [inviteDays, setInviteDays] = useState<InviteDayOption>(DEFAULT_INVITE_DAYS);
   const [inviteUrl, setInviteUrl] = useState<string | null>(null);
@@ -163,7 +161,6 @@ export function BoardHome({
     setSelectedId(data.id);
     setInviteUrl(null);
     setBoards((current) => [data as Board, ...current.filter((board) => board.id !== data.id)]);
-    router.replace(`/app?board=${data.id}`, { scroll: false });
   }
 
   async function createInvite() {
@@ -203,10 +200,7 @@ export function BoardHome({
   const listProps = {
     selectedId,
     onSelect: (id: string) => {
-      setSelectedId(id);
-      setInviteUrl(null);
-      setCopied(false);
-      router.replace(`/app?board=${id}`, { scroll: false });
+      router.push(canvasWorkspacePath(id));
     },
     empty: t("app.none"),
     personalLabel: t("app.personal"),
@@ -270,17 +264,6 @@ export function BoardHome({
           <BoardList items={team} {...listProps} />
         </section>
       </div>
-
-      {selected ? (
-        <section className="glass rounded-3xl p-6">
-          <p className="text-xs text-zinc-500">{t("app.canvas")}</p>
-          <h2 className="mt-2 text-lg font-semibold">{selected.title}</h2>
-          <p className="mt-2 text-xs text-zinc-500">
-            {t("tile.flow")} / {t("tile.story")} / {t("tile.ia")} / {t("tile.screen")}
-          </p>
-          <BoardCanvas boardId={selected.id} title={t("app.canvas")} />
-        </section>
-      ) : null}
 
       {selected?.kind === "team" ? (
         <section className="glass rounded-3xl p-6">

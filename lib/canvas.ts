@@ -12,13 +12,13 @@ export const CANVAS_TABS = {
 
 export const DEFAULT_CANVAS_TAB = CANVAS_TABS.I;
 
-export function canvasEmbedSrc(
+export function canvasWorkspacePath(
   boardId: string,
   tab: string = DEFAULT_CANVAS_TAB,
 ) {
   const params = new URLSearchParams({
-    tab,
     board: boardId,
+    tab,
   });
   return `/canvas?${params.toString()}`;
 }
