@@ -11,7 +11,7 @@ Google client id/secret cannot be created from this VM. A Vercel project was not
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel + Next | No. Use `https://rccewveplhbgkhrxloui.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel + Next | No. Dashboard → Project Settings → API Keys (`sb_publishable_...`) |
 | `NEXT_PUBLIC_SITE_URL` | optional | No. Production origin, e.g. `https://<project>.vercel.app` |
-| `SUPABASE_SERVICE_ROLE_KEY` | Vercel server only | Yes. Dashboard → API Keys (`service_role` or `sb_secret_...`). Never `NEXT_PUBLIC_`. Cookie-client INSERT가 RLS 403일 때만 서버 액션 폴백. |
+| `SUPABASE_SERVICE_ROLE_KEY` | Vercel server only | Yes. Dashboard → API Keys (`service_role` or `sb_secret_...`). Never `NEXT_PUBLIC_`. `getUser()` 확인 후 서버 service-role INSERT에 필요. |
 
 Google secrets stay in **Supabase Auth**, not in Next.js:
 
