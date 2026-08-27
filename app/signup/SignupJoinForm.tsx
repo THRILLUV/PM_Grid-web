@@ -36,7 +36,7 @@ function ConsentRow({
           href={href}
           target="_blank"
           rel="noopener noreferrer"
-          className="shrink-0 text-xs text-zinc-500 underline decoration-white/30"
+          className="shrink-0 text-xs text-zinc-400 underline decoration-white/30 hover:text-zinc-200"
         >
           {t("signup.viewAll")}
         </Link>
@@ -130,10 +130,10 @@ export function SignupJoinForm() {
       >
         {t("signup.google")}
       </button>
-      <p className="text-xs leading-5 text-zinc-500">{t("signup.needRequired")}</p>
+      <p className="text-xs leading-5 text-zinc-300">{t("signup.needRequired")}</p>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
-      {!configured ? <p className="text-sm text-zinc-500">{t("login.needEnv")}</p> : null}
-      <Link href="/login" className="block text-center text-sm text-zinc-500">
+      {!configured ? <p className="text-sm text-zinc-400">{t("login.needEnv")}</p> : null}
+      <Link href="/login" className="block text-center text-sm text-zinc-300 hover:text-white">
         {t("signup.hasAccount")}
       </Link>
     </form>
