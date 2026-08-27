@@ -50,5 +50,13 @@ describe("createBoardFromSession", () => {
       createBoardFromSession(sessionUserId, { title: "Ok", kind: "shared" }),
       { ok: false, error: "invalid" },
     );
+    const eighty = "x".repeat(80);
+    const ok = createBoardFromSession(sessionUserId, { title: eighty, kind: "team" });
+    assert.equal(ok.ok, true);
+    if (ok.ok) assert.equal(ok.payload.owner_id, sessionUserId);
+    assert.deepEqual(
+      createBoardFromSession(sessionUserId, { title: `${eighty}y`, kind: "team" }),
+      { ok: false, error: "invalid" },
+    );
   });
 });
