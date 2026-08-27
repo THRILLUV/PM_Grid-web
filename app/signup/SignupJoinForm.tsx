@@ -130,10 +130,10 @@ export function SignupJoinForm() {
       >
         {t("signup.google")}
       </button>
-      <p className="text-xs leading-5 text-zinc-500">{t("signup.needRequired")}</p>
+      <p className="text-xs leading-5 text-zinc-300">{t("signup.needRequired")}</p>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
       {!configured ? <p className="text-sm text-zinc-500">{t("login.needEnv")}</p> : null}
-      <Link href="/login" className="block text-center text-sm text-zinc-500">
+      <Link href="/login" className="block text-center text-sm text-zinc-300">
         {t("signup.hasAccount")}
       </Link>
     </form>
