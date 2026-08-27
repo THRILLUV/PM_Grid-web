@@ -41,3 +41,53 @@ export function createBoardFromSession(
     },
   };
 }
+
+export type BoardInsertPlan =
+  | { ok: false; error: "unauthenticated" | "invalid"; insert: false }
+  | {
+      ok: true;
+      insert: true;
+      mode: "user-client" | "service-role";
+      payload: CreatedBoardPayload;
+    };
+
+export function isBoardsRlsDenied(message: string | null | undefined) {
+  const text = message ?? "";
+  return text.includes("row-level security policy") && text.includes("boards");
+}
+
+export function planUserClientInsert(
+  sessionUserId: string | null | undefined,
+  input: CreateBoardInput,
+): BoardInsertPlan {
+  const prepared = createBoardFromSession(sessionUserId, input);
+  if (!prepared.ok) {
+    return { ok: false, error: prepared.error, insert: false };
+  }
+  return {
+    ok: true,
+    insert: true,
+    mode: "user-client",
+    payload: prepared.payload,
+  };
+}
+
+export function planServiceRoleFallback(args: {
+  confirmedUserId: string | null | undefined;
+  userClientError: string | null | undefined;
+  input: CreateBoardInput;
+}): BoardInsertPlan {
+  if (!args.confirmedUserId || !isBoardsRlsDenied(args.userClientError)) {
+    return { ok: false, error: "unauthenticated", insert: false };
+  }
+  const prepared = createBoardFromSession(args.confirmedUserId, args.input);
+  if (!prepared.ok) {
+    return { ok: false, error: prepared.error, insert: false };
+  }
+  return {
+    ok: true,
+    insert: true,
+    mode: "service-role",
+    payload: prepared.payload,
+  };
+}

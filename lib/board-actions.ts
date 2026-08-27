@@ -1,53 +1,69 @@
 "use server";
 
-import { createBoardFromSession } from "./boards";
-import { sessionAccessToken } from "./session-token";
+import {
+  planServiceRoleFallback,
+  planUserClientInsert,
+} from "./boards";
 import type { BoardKind } from "./supabase/database.types";
 import { createClient } from "./supabase/server";
-import { createUserInsertClient } from "./supabase/user-client";
+import { createServiceRoleClient } from "./supabase/service-role";
+
+const BOARD_SELECT = "id, title, kind, owner_id, updated_at";
 
 export async function createBoardAction(input: {
   title: string;
   kind: BoardKind;
 }) {
-  const cookieClient = await createClient();
-  const { data: sessionData, error: sessionError } =
-    await cookieClient.auth.getSession();
-  const accessToken = sessionAccessToken(sessionData.session);
+  const supabase = await createClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  const userPlan = planUserClientInsert(userData.user?.id, input);
 
-  if (!accessToken) {
-    return {
-      data: null,
-      error: sessionError?.message ?? "unauthenticated",
-    };
-  }
-
-  const { data: userData, error: userError } =
-    await cookieClient.auth.getUser(accessToken);
-  const prepared = createBoardFromSession(userData.user?.id, input);
-
-  if (!prepared.ok) {
+  if (!userPlan.ok) {
     return {
       data: null,
       error:
-        prepared.error === "unauthenticated"
+        userPlan.error === "unauthenticated"
           ? (userError?.message ?? "unauthenticated")
-          : prepared.error,
+          : userPlan.error,
     };
   }
 
-  const supabase = createUserInsertClient(accessToken);
-  const { data, error } = await supabase
+  const userInsert = await supabase
     .from("boards")
-    .insert(prepared.payload)
-    .select("id, title, kind, owner_id, updated_at")
+    .insert(userPlan.payload)
+    .select(BOARD_SELECT)
     .single();
 
-  if (error || !data) {
-    return { data: null, error: error?.message ?? null };
+  if (userInsert.data && userInsert.data.owner_id === userPlan.payload.owner_id) {
+    return { data: userInsert.data, error: null };
   }
-  if (data.owner_id !== prepared.payload.owner_id) {
+
+  const fallback = planServiceRoleFallback({
+    confirmedUserId: userPlan.payload.owner_id,
+    userClientError: userInsert.error?.message,
+    input,
+  });
+
+  if (!fallback.ok) {
+    return { data: null, error: userInsert.error?.message ?? null };
+  }
+
+  const admin = createServiceRoleClient();
+  if (!admin) {
+    return { data: null, error: userInsert.error?.message ?? "service_role_missing" };
+  }
+
+  const adminInsert = await admin
+    .from("boards")
+    .insert(fallback.payload)
+    .select(BOARD_SELECT)
+    .single();
+
+  if (adminInsert.error || !adminInsert.data) {
+    return { data: null, error: adminInsert.error?.message ?? null };
+  }
+  if (adminInsert.data.owner_id !== fallback.payload.owner_id) {
     return { data: null, error: "owner_mismatch" };
   }
-  return { data, error: null };
+  return { data: adminInsert.data, error: null };
 }
