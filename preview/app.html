@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PM Grid</title>
+  <script src="./i18n.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; background:#07080c; color:#f4f4f5; font-family: Pretendard, "Apple SD Gothic Neo", sans-serif; }
+    .blob { position:fixed; border-radius:999px; filter:blur(72px); pointer-events:none; }
+    .b1 { width:240px; height:240px; top:-20px; left:10%; background:rgba(56,189,248,.14); }
+    .nav { position:sticky; top:16px; margin:16px auto 0; max-width:960px; display:flex; justify-content:space-between; align-items:center;
+      padding:10px 16px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(28px); }
+    .nav a { color:inherit; text-decoration:none; }
+    .right { display:flex; align-items:center; gap:10px; }
+    .account { font-size:14px; color:#d4d4d8; padding:6px 12px; border-radius:999px; }
+    .lang { display:flex; overflow:hidden; border:1px solid rgba(255,255,255,.15); border-radius:999px; }
+    .lang button { background:transparent; color:#a1a1aa; border:0; padding:4px 10px; font-size:11px; cursor:pointer; }
+    .lang button.on { background:#fff; color:#09090b; }
+    main { max-width:960px; margin:0 auto; padding:56px 24px 80px; }
+    h1 { font-size:28px; margin:0 0 8px; }
+    .sub { color:#a1a1aa; margin:0 0 28px; font-size:14px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+    .card { border-radius:24px; padding:22px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); }
+    .k { color:#71717a; font-size:12px; margin:0 0 8px; }
+    h2 { margin:0 0 10px; font-size:18px; }
+    .card a { color:#bae6fd; text-decoration:none; font-size:14px; }
+    .muted { color:#71717a; font-size:14px; }
+    @media (max-width:700px){ .grid{grid-template-columns:1fr} }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <nav class="nav">
+    <a href="./app.html"><strong>PM Grid</strong></a>
+    <div class="right">
+      <div class="lang">
+        <button type="button" data-lang-btn="ko" onclick="pgSetLang('ko')">KO</button>
+        <button type="button" data-lang-btn="en" onclick="pgSetLang('en')">EN</button>
+      </div>
+      <a class="account" id="who" href="./settings.html">계정</a>
+    </div>
+  </nav>
+  <main>
+    <h1 data-i18n="app.title">보드</h1>
+    <p class="sub" id="sub"></p>
+    <div class="grid">
+      <article class="card">
+        <p class="k" data-i18n="app.personal">개인</p>
+        <h2 data-i18n="app.myBoard">내 보드</h2>
+        <a href="http://127.0.0.1:8765/" data-i18n="app.open">에디터 열기</a>
+      </article>
+      <article class="card">
+        <p class="k" data-i18n="app.team">팀</p>
+        <h2 data-i18n="app.teamCode">팀 코드</h2>
+        <p class="muted" data-i18n="app.none">아직 없음</p>
+      </article>
+    </div>
+  </main>
+  <script>
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem('pmgrid.profile') || 'null'); } catch {}
+    if (!p || !p.nickname || !p.role) location.replace('./signup.html');
+    else {
+      document.getElementById('who').textContent = p.nickname;
+      const paint = () => { document.getElementById('sub').textContent = pgRoleLabel(p.role); };
+      const orig = window.pgApply;
+      window.pgApply = function() { orig(); paint(); };
+      document.addEventListener('DOMContentLoaded', paint);
+    }
+  </script>
+</body>
+</html>

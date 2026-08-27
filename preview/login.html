@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PM Grid</title>
+  <script src="./i18n.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; display:flex; flex-direction:column; background:#07080c; color:#f4f4f5;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif; }
+    .blob { position:fixed; border-radius:999px; filter:blur(72px); pointer-events:none; }
+    .b1 { width:240px; height:240px; top:18%; left:22%; background:rgba(56,189,248,.18); }
+    header { padding:28px 24px; display:flex; justify-content:center; align-items:center; gap:16px; position:relative; z-index:1; }
+    header a { color:#fff; text-decoration:none; font-weight:700; }
+    .lang { display:flex; overflow:hidden; border:1px solid rgba(255,255,255,.15); border-radius:999px; }
+    .lang button { background:transparent; color:#a1a1aa; border:0; padding:4px 10px; font-size:11px; cursor:pointer; }
+    .lang button.on { background:#fff; color:#09090b; }
+    .wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:0 16px 80px; }
+    .card { width:min(380px,92vw); border-radius:24px; padding:32px 28px 24px;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(36px); text-align:center; }
+    h1 { margin:0; font-size:22px; }
+    .sub { color:#a1a1aa; font-size:14px; margin:8px 0 24px; }
+    button#go { width:100%; height:46px; border:0; border-radius:12px; font-weight:700; cursor:pointer; background:#fff; color:#09090b; }
+    button#go:disabled { opacity:.35; cursor:not-allowed; }
+    .checks { text-align:left; margin-top:22px; }
+    label { display:flex; align-items:center; gap:8px; font-size:13px; color:#d4d4d8; margin:8px 0; }
+    input[type="checkbox"] { width:16px; height:16px; margin:0; flex:none; accent-color:#fff; }
+    a { color:#e4e4e7; }
+    .back { display:block; margin-top:18px; font-size:13px; color:#71717a; text-decoration:none; }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <header>
+    <a href="./index.html">PM Grid</a>
+    <div class="lang">
+      <button type="button" data-lang-btn="ko" onclick="pgSetLang('ko')">KO</button>
+      <button type="button" data-lang-btn="en" onclick="pgSetLang('en')">EN</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <div class="card">
+      <h1 data-i18n="login.title">로그인</h1>
+      <p class="sub" data-i18n="login.sub">Google 계정 하나면 됩니다.</p>
+      <form id="f">
+        <button id="go" type="submit" disabled data-i18n="login.google">Google로 계속</button>
+        <div class="checks">
+          <label><input type="checkbox" id="a"> <span data-i18n="login.age">만 14세 이상입니다</span></label>
+          <label><input type="checkbox" id="b"> <span data-i18n="login.terms">이용약관 동의</span></label>
+          <label><input type="checkbox" id="c"> <span data-i18n="login.privacy">개인정보 동의</span></label>
+        </div>
+      </form>
+      <a class="back" href="./index.html" data-i18n="login.back">돌아가기</a>
+    </div>
+  </div>
+  <script>
+    const ids = ['a','b','c'];
+    const btn = document.getElementById('go');
+    const sync = () => { btn.disabled = ids.some(id => !document.getElementById(id).checked); };
+    ids.forEach(id => document.getElementById(id).addEventListener('change', sync));
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (btn.disabled) return;
+      let p = null;
+      try { p = JSON.parse(localStorage.getItem('pmgrid.profile') || 'null'); } catch {}
+      location.href = (p && p.nickname && p.role) ? './app.html' : './signup.html';
+    });
+  </script>
+</body>
+</html>

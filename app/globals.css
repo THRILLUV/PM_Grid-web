@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #07080c;
+  --fg: #f4f4f5;
+  --muted: #a1a1aa;
+  --glass: rgba(255, 255, 255, 0.07);
+  --stroke: rgba(255, 255, 255, 0.16);
+}
+
+@theme inline {
+  --color-background: var(--bg);
+  --color-foreground: var(--fg);
+  --font-sans: var(--font-geist-sans);
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+body {
+  font-family: var(--font-geist-sans), "Pretendard", "Apple SD Gothic Neo", sans-serif;
+}
+
+@keyframes sheen-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+@keyframes blob-drift {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(24px, -18px, 0) scale(1.06); }
+}
+
+.pg-blob { animation: blob-drift 16s ease-in-out infinite; }
+.pg-blob-alt { animation: blob-drift 20s ease-in-out infinite reverse; }
+.pg-sheen {
+  transform: translate(-50%, -50%);
+  animation: sheen-spin 10s linear infinite;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    rgba(255, 255, 255, 0.18) 50deg,
+    rgba(186, 230, 253, 0.28) 90deg,
+    transparent 140deg
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-sheen, .pg-blob, .pg-blob-alt { animation: none; }
+}
+
+.glass {
+  background: var(--glass);
+  border: 1px solid var(--stroke);
+  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(28px);
+}

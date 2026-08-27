@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <title>PM Grid</title>
+  <script src="./i18n.js"></script>
+  <style>
+    body{margin:0;background:#07080c;color:#d4d4d8;font-family:Pretendard,"Apple SD Gothic Neo",sans-serif;padding:48px 24px;line-height:1.7;}
+    main{max-width:640px;margin:0 auto;} a{color:#bae6fd;}
+    .lang { display:inline-flex; overflow:hidden; border:1px solid rgba(255,255,255,.15); border-radius:999px; margin-left:12px; vertical-align:middle; }
+    .lang button { background:transparent; color:#a1a1aa; border:0; padding:4px 10px; font-size:11px; cursor:pointer; }
+    .lang button.on { background:#fff; color:#09090b; }
+  </style>
+</head>
+<body>
+<main>
+  <a href="./index.html">PM Grid</a>
+  <div class="lang">
+    <button type="button" data-lang-btn="ko" onclick="pgSetLang('ko')">KO</button>
+    <button type="button" data-lang-btn="en" onclick="pgSetLang('en')">EN</button>
+  </div>
+  <h1 style="color:#fff" data-i18n="terms.title">이용약관</h1>
+  <p data-i18n="terms.p1"></p>
+  <p data-i18n="terms.p2"></p>
+</main>
+</body>
+</html>

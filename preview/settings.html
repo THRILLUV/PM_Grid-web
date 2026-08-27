@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PM Grid</title>
+  <script src="./i18n.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; background:#07080c; color:#f4f4f5; font-family: Pretendard, "Apple SD Gothic Neo", sans-serif; }
+    .blob { position:fixed; border-radius:999px; filter:blur(72px); pointer-events:none; }
+    .b1 { width:240px; height:240px; top:20%; right:12%; background:rgba(129,140,248,.14); }
+    .nav { position:sticky; top:16px; margin:16px auto 0; max-width:640px; display:flex; justify-content:space-between; align-items:center;
+      padding:10px 16px; border-radius:999px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(28px); }
+    .nav a { color:inherit; text-decoration:none; }
+    .right { display:flex; align-items:center; gap:10px; }
+    .lang { display:flex; overflow:hidden; border:1px solid rgba(255,255,255,.15); border-radius:999px; }
+    .lang button { background:transparent; color:#a1a1aa; border:0; padding:4px 10px; font-size:11px; cursor:pointer; }
+    .lang button.on { background:#fff; color:#09090b; }
+    main { max-width:640px; margin:0 auto; padding:48px 24px 80px; }
+    h1 { font-size:28px; margin:0 0 24px; }
+    .card { border-radius:24px; padding:18px; background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.16); }
+    .k { display:block; color:#71717a; font-size:12px; margin:10px 0 6px; }
+    input[type="text"] { width:100%; height:42px; border-radius:12px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(0,0,0,.25); color:#fff; padding:0 12px; font-size:15px; }
+    input[type="radio"] { width:16px; height:16px; margin:0; flex:none; accent-color:#fff; }
+    .role { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%; padding:10px 12px;
+      border-radius:12px; margin:6px 0; border:1px solid rgba(255,255,255,.14); cursor:pointer; font-size:14px; text-align:left; }
+    .role:has(input:checked) { border-color:#fff; background:rgba(255,255,255,.08); }
+    .row { display:flex; justify-content:space-between; padding:12px 4px; color:#a1a1aa; font-size:14px; }
+    .actions { margin-top:18px; display:flex; gap:10px; flex-wrap:wrap; }
+    button { border:0; border-radius:999px; padding:10px 16px; font-size:14px; cursor:pointer; }
+    .save { background:#fff; color:#09090b; font-weight:700; }
+    .out { background:rgba(255,255,255,.1); color:#fff; }
+    .del { background:transparent; color:#fca5a5; }
+    .ok { color:#86efac; font-size:13px; min-height:18px; margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <nav class="nav">
+    <a href="./app.html"><strong>PM Grid</strong></a>
+    <div class="right">
+      <div class="lang">
+        <button type="button" data-lang-btn="ko" onclick="pgSetLang('ko')">KO</button>
+        <button type="button" data-lang-btn="en" onclick="pgSetLang('en')">EN</button>
+      </div>
+      <a href="./app.html" data-i18n="nav.boards">보드</a>
+    </div>
+  </nav>
+  <main>
+    <h1 data-i18n="acct.title">계정</h1>
+    <form class="card" id="f">
+      <label class="k" for="nick" data-i18n="signup.nick">닉네임</label>
+      <input id="nick" type="text" maxlength="20" />
+      <span class="k" data-i18n="signup.role">역할</span>
+      <div id="roles"></div>
+      <div class="row"><span data-i18n="acct.email">이메일</span><span>thrilluv@gmail.com</span></div>
+      <div class="row"><span data-i18n="acct.method">로그인</span><span>Google</span></div>
+      <p class="ok" id="ok"></p>
+      <div class="actions">
+        <button class="save" type="submit" data-i18n="acct.save">저장</button>
+        <button class="out" type="button" id="out" data-i18n="acct.out">로그아웃</button>
+        <button class="del" type="button" id="del" data-i18n="acct.del">탈퇴</button>
+      </div>
+    </form>
+  </main>
+  <script>
+    let p = null;
+    try { p = JSON.parse(localStorage.getItem('pmgrid.profile') || 'null'); } catch {}
+    if (!p || !p.nickname) location.replace('./signup.html');
+    const nick = document.getElementById('nick');
+    nick.value = p.nickname;
+    const rolesEl = document.getElementById('roles');
+    PG_ROLES.forEach((r) => {
+      const lab = document.createElement('label');
+      lab.className = 'role';
+      lab.innerHTML = `<input type="radio" name="role" value="${r.id}" ${p.role===r.id?'checked':''}> <span data-role="${r.id}">${r.ko}</span>`;
+      rolesEl.appendChild(lab);
+    });
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nick.value.trim();
+      const role = document.querySelector('input[name=role]:checked');
+      if (!name || !role) return;
+      localStorage.setItem('pmgrid.profile', JSON.stringify({ nickname: name, role: role.value }));
+      document.getElementById('ok').textContent = pgT('acct.saved');
+    });
+    document.getElementById('out').onclick = () => { location.href = './index.html'; };
+    document.getElementById('del').onclick = () => {
+      if (confirm(pgT('acct.delQ'))) {
+        localStorage.removeItem('pmgrid.profile');
+        location.href = './index.html';
+      }
+    };
+  </script>
+</body>
+</html>

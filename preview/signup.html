@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>PM Grid</title>
+  <script src="./i18n.js"></script>
+  <style>
+    * { box-sizing:border-box; }
+    body { margin:0; min-height:100dvh; display:flex; flex-direction:column; background:#07080c; color:#f4f4f5;
+      font-family: Pretendard, "Apple SD Gothic Neo", sans-serif; }
+    .blob { position:fixed; border-radius:999px; filter:blur(72px); pointer-events:none; }
+    .b1 { width:240px; height:240px; top:16%; right:18%; background:rgba(56,189,248,.16); }
+    header { padding:28px 24px; display:flex; justify-content:center; align-items:center; gap:16px; }
+    header a { color:#fff; text-decoration:none; font-weight:700; }
+    .lang { display:flex; overflow:hidden; border:1px solid rgba(255,255,255,.15); border-radius:999px; }
+    .lang button { background:transparent; color:#a1a1aa; border:0; padding:4px 10px; font-size:11px; cursor:pointer; }
+    .lang button.on { background:#fff; color:#09090b; }
+    .wrap { flex:1; display:flex; align-items:center; justify-content:center; padding:0 16px 80px; }
+    .card { width:min(420px,92vw); border-radius:24px; padding:32px 28px;
+      background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); backdrop-filter:blur(36px); }
+    h1 { margin:0; font-size:22px; text-align:center; }
+    .sub { color:#a1a1aa; font-size:14px; margin:8px 0 22px; text-align:center; }
+    label.k { display:block; font-size:12px; color:#71717a; margin:0 0 8px; }
+    input[type="text"] { width:100%; height:44px; border-radius:12px; border:1px solid rgba(255,255,255,.16);
+      background:rgba(0,0,0,.25); color:#fff; padding:0 12px; font-size:15px; }
+    .field { margin-bottom:16px; }
+    .roles { display:flex; flex-direction:column; gap:8px; }
+    input[type="radio"] { width:16px; height:16px; margin:0; flex:none; accent-color:#fff; }
+    .role { display:flex; align-items:center; justify-content:flex-start; gap:10px; width:100%;
+      padding:10px 12px; border-radius:12px; border:1px solid rgba(255,255,255,.14); cursor:pointer;
+      font-size:14px; line-height:1.4; text-align:left; }
+    .role:has(input:checked) { border-color:#fff; background:rgba(255,255,255,.08); }
+    button { width:100%; height:46px; margin-top:10px; border:0; border-radius:12px; font-weight:700; cursor:pointer; background:#fff; color:#09090b; }
+    button:disabled { opacity:.35; cursor:not-allowed; }
+    .err { color:#fca5a5; font-size:13px; min-height:18px; margin:4px 0 0; }
+  </style>
+</head>
+<body>
+  <div class="blob b1"></div>
+  <header>
+    <a href="./index.html">PM Grid</a>
+    <div class="lang">
+      <button type="button" data-lang-btn="ko" onclick="pgSetLang('ko')">KO</button>
+      <button type="button" data-lang-btn="en" onclick="pgSetLang('en')">EN</button>
+    </div>
+  </header>
+  <div class="wrap">
+    <form class="card" id="f">
+      <h1 data-i18n="signup.title">프로필</h1>
+      <p class="sub" data-i18n="signup.sub">닉네임이랑 역할만 정하면 됩니다.</p>
+      <div class="field">
+        <label class="k" for="nick" data-i18n="signup.nick">닉네임</label>
+        <input id="nick" type="text" maxlength="20" autocomplete="nickname" data-i18n-placeholder="signup.nick.ph" placeholder="어떻게 부를까요" />
+      </div>
+      <div class="field">
+        <span class="k" data-i18n="signup.role">역할</span>
+        <div class="roles" id="roles"></div>
+      </div>
+      <p class="err" id="err"></p>
+      <button type="submit" id="go" disabled data-i18n="signup.enter">들어가기</button>
+    </form>
+  </div>
+  <script>
+    const rolesEl = document.getElementById('roles');
+    PG_ROLES.forEach((r) => {
+      const lab = document.createElement('label');
+      lab.className = 'role';
+      lab.innerHTML = `<input type="radio" name="role" value="${r.id}"> <span data-role="${r.id}">${r.ko}</span>`;
+      rolesEl.appendChild(lab);
+    });
+    const nick = document.getElementById('nick');
+    const go = document.getElementById('go');
+    const err = document.getElementById('err');
+    const ready = () => {
+      const role = document.querySelector('input[name=role]:checked');
+      go.disabled = !(nick.value.trim() && role);
+    };
+    nick.addEventListener('input', ready);
+    rolesEl.addEventListener('change', ready);
+    document.getElementById('f').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = nick.value.trim();
+      const role = document.querySelector('input[name=role]:checked');
+      if (!name) { err.textContent = pgT('signup.needNick'); return; }
+      if (!role) { err.textContent = pgT('signup.needRole'); return; }
+      localStorage.setItem('pmgrid.profile', JSON.stringify({ nickname: name, role: role.value }));
+      location.href = './app.html';
+    });
+  </script>
+</body>
+</html>
