@@ -1,5 +1,6 @@
 "use client";
 
+import { Suspense } from "react";
 import Link from "next/link";
 import { Blobs } from "../../components/Blobs";
 import { GlassCard } from "../../components/GlassCard";
@@ -23,7 +24,9 @@ export default function LoginPage() {
               <p className="mt-2 text-sm text-zinc-400">{t("login.sub")}</p>
             </div>
             <div className="mt-6">
-              <LoginForm />
+              <Suspense>
+                <LoginForm />
+              </Suspense>
             </div>
           </GlassCard>
         </div>
