@@ -10,8 +10,10 @@ import { ROLES, type RoleId } from "../../lib/messages";
 import { safeNextPath } from "../../lib/paths";
 import { isCompleteProfile, isRoleId } from "../../lib/profile";
 import { createClient } from "../../lib/supabase/client";
+import { isSupabaseConfigured } from "../../lib/supabase/env";
+import { SignupJoinForm } from "./SignupJoinForm";
 
-function SignupForm() {
+function SignupProfileForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNextPath(searchParams.get("next"));
@@ -20,40 +22,29 @@ function SignupForm() {
   const [nickname, setNickname] = useState("");
   const [role, setRole] = useState<RoleId | "">("");
   const [error, setError] = useState<string | null>(null);
-  const [readyUser, setReadyUser] = useState(false);
   const ready = useMemo(() => Boolean(nickname.trim() && role), [nickname, role]);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       const { data } = await supabase.auth.getUser();
-      if (!data.user) {
-        router.replace(`/login?next=${encodeURIComponent(`/signup?next=${encodeURIComponent(next)}`)}`);
-        return;
-      }
+      if (!data.user || cancelled) return;
       const { data: profile } = await supabase
         .from("profiles")
         .select("nickname, role")
         .eq("id", data.user.id)
         .maybeSingle();
-      if (cancelled) return;
-      if (isCompleteProfile(profile)) {
-        router.replace(next);
-        return;
-      }
-      if (profile?.nickname) setNickname(profile.nickname);
-      if (isRoleId(profile?.role)) setRole(profile.role);
-      setReadyUser(true);
+      if (cancelled || !profile) return;
+      if (profile.nickname) setNickname(profile.nickname);
+      if (isRoleId(profile.role)) setRole(profile.role);
     })();
     return () => {
       cancelled = true;
     };
-  }, [next, router, supabase]);
-
-  if (!readyUser) return null;
+  }, [supabase]);
 
   return (
-    <GlassCard>
+    <>
       <h1 className="text-center text-xl font-semibold">{t("signup.title")}</h1>
       <p className="mt-2 text-center text-sm text-zinc-400">{t("signup.sub")}</p>
       <form
@@ -120,8 +111,62 @@ function SignupForm() {
           {t("signup.enter")}
         </button>
       </form>
-    </GlassCard>
+    </>
   );
+}
+
+function SignupBody() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const next = safeNextPath(searchParams.get("next"));
+  const { t } = useI18n();
+  const [mode, setMode] = useState<"join" | "profile" | "loading">(() =>
+    isSupabaseConfigured() ? "loading" : "join",
+  );
+
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let cancelled = false;
+    const supabase = createClient();
+    (async () => {
+      const { data } = await supabase.auth.getUser();
+      if (cancelled) return;
+      if (!data.user) {
+        setMode("join");
+        return;
+      }
+      const { data: profile } = await supabase
+        .from("profiles")
+        .select("nickname, role")
+        .eq("id", data.user.id)
+        .maybeSingle();
+      if (cancelled) return;
+      if (isCompleteProfile(profile)) {
+        router.replace(next);
+        return;
+      }
+      setMode("profile");
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [next, router]);
+
+  if (mode === "loading") return null;
+
+  if (mode === "join") {
+    return (
+      <>
+        <div className="text-center">
+          <h1 className="text-xl font-semibold">{t("signup.create")}</h1>
+          <p className="mt-2 text-sm text-zinc-400">{t("signup.agreeSub")}</p>
+        </div>
+        <SignupJoinForm />
+      </>
+    );
+  }
+
+  return <SignupProfileForm />;
 }
 
 export default function SignupPage() {
@@ -134,9 +179,11 @@ export default function SignupPage() {
       </header>
       <div className="relative z-10 flex flex-1 items-center justify-center px-4 pb-20">
         <div className="w-full max-w-md">
-          <Suspense>
-            <SignupForm />
-          </Suspense>
+          <GlassCard>
+            <Suspense>
+              <SignupBody />
+            </Suspense>
+          </GlassCard>
         </div>
       </div>
     </div>
