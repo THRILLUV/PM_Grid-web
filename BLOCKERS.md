@@ -12,7 +12,7 @@ Vercel 팀 THUV에 프로덕션 배포를 올렸습니다. 프로젝트 이름 `
 | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | Vercel + Next | No. Use `https://rccewveplhbgkhrxloui.supabase.co` |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Vercel + Next | No. Dashboard → Project Settings → API Keys (`sb_publishable_...`) |
-| `NEXT_PUBLIC_SITE_URL` | optional | No. Production origin, e.g. `https://<project>.vercel.app` |
+| `NEXT_PUBLIC_SITE_URL` | optional | No. Production origin `https://pm-grid-live-thuv.vercel.app` |
 
 Google secrets stay in **Supabase Auth**, not in Next.js:
 
