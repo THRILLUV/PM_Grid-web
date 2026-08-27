@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Blobs } from "../components/Blobs";
 import { GlassCard } from "../components/GlassCard";
+import { Pricing } from "../components/Pricing";
 import { SiteNav } from "../components/SiteNav";
 import { useI18n } from "../lib/i18n";
 
@@ -41,6 +42,7 @@ export default function Home() {
             </GlassCard>
           ))}
         </section>
+        <Pricing />
       </main>
       <footer className="relative flex justify-center gap-5 pb-10 text-sm text-zinc-500">
         <Link href="/terms">{t("nav.terms")}</Link>
