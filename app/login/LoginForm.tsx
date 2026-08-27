@@ -53,11 +53,11 @@ export function LoginForm() {
         {t("login.google")}
       </button>
       {error ? <p className="text-sm text-red-300">{error}</p> : null}
-      {!configured ? <p className="text-sm text-zinc-500">{t("login.needEnv")}</p> : null}
-      <Link href="/signup" className="block text-center text-sm text-zinc-500">
+      {!configured ? <p className="text-sm text-zinc-400">{t("login.needEnv")}</p> : null}
+      <Link href="/signup" className="block text-center text-sm text-zinc-300 hover:text-white">
         {t("login.noAccount")}
       </Link>
-      <Link href="/" className="block text-center text-sm text-zinc-500">
+      <Link href="/" className="block text-center text-sm text-zinc-400 hover:text-zinc-200">
         {t("login.back")}
       </Link>
     </form>
