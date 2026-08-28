@@ -1,0 +1,15 @@
+---
+description: PM Grid 잠금 오버레이 — 레포 경계, 에디터, i18n, Site URL, 한국어 PR, 머지 금지
+alwaysApply: true
+---
+
+# PM Grid 잠금 오버레이
+
+이 규칙은 다른 agency-agents 직무보다 앞에 적용된다. 충돌하면 이 잠금이 이긴다.
+
+- **PM_Grid-web만.** 작업 대상은 `https://github.com/THRILLUV/PM_Grid-web`이다. `THRILLUV/PM_Grid`의 `index.html`은 읽어서 서빙·주입만 한다. 그 파일에 쓰지 않는다.
+- **에디터 React 재작성 금지.** 캔버스 에디터를 React로 다시 만들지 않는다. `/canvas`는 vanilla HTML 서빙과 주입만 한다.
+- **i18n은 ko+en 동시.** 사용자에게 보이는 새 문자열은 `ko`와 `en`을 같이 넣는다. select.codes 킷을 유지한다.
+- **프로덕션 Site URL에 localhost 금지.** 라이브 리다이렉트·Supabase Site URL에 localhost를 넣지 않는다.
+- **PR / 커밋 / 코멘트는 한국어.** 코드 식별자(파일명, 함수명, 타입명, 경로)는 영어다.
+- **머지 금지.** PR을 머지하지 않는다.
