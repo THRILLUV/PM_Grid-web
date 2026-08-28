@@ -2,7 +2,7 @@ import Link from "next/link";
 import { GlassCard } from "./GlassCard";
 import { useI18n } from "../lib/i18n";
 
-export function Pricing({ signedIn = false }: { signedIn?: boolean }) {
+export function Pricing({ signedIn = false }: { signedIn?: boolean | null }) {
   const { t } = useI18n();
   return (
     <section className="mx-auto mt-16 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
@@ -17,14 +17,14 @@ export function Pricing({ signedIn = false }: { signedIn?: boolean }) {
           >
             {t("hero.workspace")}
           </Link>
-        ) : (
+        ) : signedIn === false ? (
           <Link
             href="/signup"
             className="mt-6 inline-block rounded-full bg-white px-4 py-2 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
           >
             {t("nav.signup")}
           </Link>
-        )}
+        ) : null}
       </GlassCard>
       <GlassCard>
         <p className="text-xs text-zinc-500">{t("price.pro")}</p>

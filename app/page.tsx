@@ -30,7 +30,7 @@ export default function Home() {
         <p className="mx-auto mt-5 max-w-sm text-base leading-7 text-zinc-400">
           {t("hero.sub")}
         </p>
-        <div className="mt-8">
+        <div className="mt-8 min-h-16">
           {signedIn ? (
             <Link
               href="/app"
@@ -38,7 +38,7 @@ export default function Home() {
             >
               {t("hero.workspace")}
             </Link>
-          ) : (
+          ) : signedIn === false ? (
             <>
               <Link
                 href="/signup"
@@ -52,7 +52,7 @@ export default function Home() {
                 </Link>
               </p>
             </>
-          )}
+          ) : null}
         </div>
         <section className="mx-auto mt-20 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
           {tiles.map((item) => (

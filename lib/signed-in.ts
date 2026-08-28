@@ -5,14 +5,17 @@ import { createClient } from "./supabase/client";
 import { isSupabaseConfigured } from "./supabase/env";
 
 export function useSignedIn() {
-  const [signedIn, setSignedIn] = useState(false);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
   const supabase = useMemo(
     () => (isSupabaseConfigured() ? createClient() : null),
     [],
   );
 
   useEffect(() => {
-    if (!supabase) return;
+    if (!supabase) {
+      setSignedIn(false);
+      return;
+    }
     let cancelled = false;
     supabase.auth.getUser().then(({ data }) => {
       if (!cancelled) setSignedIn(Boolean(data.user));

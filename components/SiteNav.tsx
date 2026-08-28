@@ -15,22 +15,20 @@ export function SiteNav({ cta = true }: { cta?: boolean }) {
         </Link>
         <div className="flex items-center gap-2">
           <LangSwitch />
-          {cta ? (
-            signedIn ? (
-              <Link
-                href="/app"
-                className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
-              >
-                {t("hero.workspace")}
-              </Link>
-            ) : (
-              <Link
-                href="/login?next=/app"
-                className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
-              >
-                {t("nav.login")}
-              </Link>
-            )
+          {cta && signedIn ? (
+            <Link
+              href="/app"
+              className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
+            >
+              {t("hero.workspace")}
+            </Link>
+          ) : cta && signedIn === false ? (
+            <Link
+              href="/login?next=/app"
+              className="rounded-full bg-white px-4 py-1.5 text-sm font-medium text-zinc-950 hover:bg-zinc-200"
+            >
+              {t("nav.login")}
+            </Link>
           ) : null}
         </div>
       </nav>
