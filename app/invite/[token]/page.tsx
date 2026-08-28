@@ -6,6 +6,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Blobs } from "../../../components/Blobs";
 import { GlassCard } from "../../../components/GlassCard";
 import { LangSwitch, useI18n } from "../../../lib/i18n";
+import { canvasWorkspacePath } from "../../../lib/canvas";
 import { isCompleteProfile } from "../../../lib/profile";
 import { createClient } from "../../../lib/supabase/client";
 
@@ -70,7 +71,7 @@ export default function InvitePage() {
       setError(t("invite.fail"));
       return;
     }
-    router.replace(`/app?board=${data}`);
+    router.replace(canvasWorkspacePath(data));
   }
 
   return (

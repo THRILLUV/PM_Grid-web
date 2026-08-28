@@ -6,6 +6,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { Blobs } from "../../components/Blobs";
 import { BoardHome } from "../../components/BoardHome";
 import { LangSwitch, useI18n } from "../../lib/i18n";
+import { canvasWorkspacePath } from "../../lib/canvas";
 import { isCompleteProfile } from "../../lib/profile";
 import { createClient } from "../../lib/supabase/client";
 
@@ -46,7 +47,12 @@ function AppShell() {
     };
   }, [roleLabel, router, supabase]);
 
-  if (!userId || !nickname) return null;
+  useEffect(() => {
+    if (!userId || !boardId) return;
+    router.replace(canvasWorkspacePath(boardId));
+  }, [boardId, router, userId]);
+
+  if (!userId || !nickname || boardId) return null;
 
   return (
     <div className="relative min-h-dvh overflow-hidden">
@@ -66,7 +72,7 @@ function AppShell() {
         <h1 className="text-2xl font-semibold">{t("app.title")}</h1>
         <p className="mt-2 text-sm text-zinc-400">{roleLabelText}</p>
         <div className="mt-8">
-          <BoardHome userId={userId} initialBoardId={boardId} />
+          <BoardHome userId={userId} />
         </div>
       </main>
     </div>

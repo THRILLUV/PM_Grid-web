@@ -21,7 +21,6 @@ export async function GET() {
     headers: {
       "content-type": "text/html; charset=utf-8",
       "cache-control": "private, max-age=60",
-      "x-frame-options": "SAMEORIGIN",
     },
   });
 }
