@@ -1,4 +1,5 @@
 import { CANVAS_SOURCE_URL } from "../../lib/canvas";
+import { injectCanvasBridge } from "../../lib/canvas-sync";
 import { createClient } from "../../lib/supabase/server";
 
 export async function GET() {
@@ -16,11 +17,11 @@ export async function GET() {
     return new Response("canvas_unavailable", { status: 502 });
   }
 
-  return new Response(await upstream.text(), {
+  return new Response(injectCanvasBridge(await upstream.text()), {
     status: 200,
     headers: {
       "content-type": "text/html; charset=utf-8",
-      "cache-control": "private, max-age=60",
+      "cache-control": "private, no-store",
     },
   });
 }
