@@ -16,4 +16,10 @@ describe("safeNextPath", () => {
   it("rejects an external next path", () => {
     assert.equal(safeNextPath("https://evil.example/canvas"), "/app");
   });
+
+  it("sends a finished login to /app instead of the landing page", () => {
+    assert.equal(safeNextPath(null), "/app");
+    assert.equal(safeNextPath("/"), "/app");
+  });
 });
+

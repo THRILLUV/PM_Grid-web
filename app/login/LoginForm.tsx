@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useI18n } from "../../lib/i18n";
 import { isSupabaseConfigured } from "../../lib/supabase/env";
@@ -10,6 +10,7 @@ import { safeNextPath } from "../../lib/paths";
 
 export function LoginForm() {
   const { t } = useI18n();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const next = safeNextPath(searchParams.get("next"));
   const [error, setError] = useState<string | null>(
@@ -17,6 +18,14 @@ export function LoginForm() {
   );
   const [busy, setBusy] = useState(false);
   const configured = isSupabaseConfigured();
+
+  useEffect(() => {
+    if (!configured) return;
+    const supabase = createClient();
+    supabase.auth.getUser().then(({ data }) => {
+      if (data.user) router.replace(next);
+    });
+  }, [configured, next, router]);
 
   return (
     <form

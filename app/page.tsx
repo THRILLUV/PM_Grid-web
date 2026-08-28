@@ -6,9 +6,11 @@ import { GlassCard } from "../components/GlassCard";
 import { Pricing } from "../components/Pricing";
 import { SiteNav } from "../components/SiteNav";
 import { useI18n } from "../lib/i18n";
+import { useSignedIn } from "../lib/signed-in";
 
 export default function Home() {
   const { t } = useI18n();
+  const signedIn = useSignedIn();
   const tiles = [
     { t: t("tile.flow"), d: t("tile.flow.d") },
     { t: t("tile.story"), d: t("tile.story.d") },
@@ -29,17 +31,28 @@ export default function Home() {
           {t("hero.sub")}
         </p>
         <div className="mt-8">
-          <Link
-            href="/signup"
-            className="inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
-          >
-            {t("nav.signup")}
-          </Link>
-          <p className="mt-4">
-            <Link href="/login" className="text-sm text-zinc-400 hover:text-zinc-200">
-              {t("signup.hasAccount")}
+          {signedIn ? (
+            <Link
+              href="/app"
+              className="inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+            >
+              {t("hero.workspace")}
             </Link>
-          </p>
+          ) : (
+            <>
+              <Link
+                href="/signup"
+                className="inline-block rounded-full bg-white px-6 py-2.5 text-sm font-semibold text-zinc-950 hover:bg-zinc-200"
+              >
+                {t("nav.signup")}
+              </Link>
+              <p className="mt-4">
+                <Link href="/login?next=/app" className="text-sm text-zinc-400 hover:text-zinc-200">
+                  {t("signup.hasAccount")}
+                </Link>
+              </p>
+            </>
+          )}
         </div>
         <section className="mx-auto mt-20 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
           {tiles.map((item) => (
@@ -49,7 +62,7 @@ export default function Home() {
             </GlassCard>
           ))}
         </section>
-        <Pricing />
+        <Pricing signedIn={signedIn} />
       </main>
       <footer className="relative flex justify-center gap-5 pb-10 text-sm text-zinc-500">
         <Link href="/legal/terms">{t("nav.terms")}</Link>
